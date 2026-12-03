@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEEDHACK LEAK — console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="crt">
+  <div class="scan" aria-hidden="true"></div>
+
+  <header class="head">
+    <pre id="banner" class="banner" aria-hidden="true"></pre>
+    <div class="headmeta">
+      <div id="stats" class="stats"></div>
+      <div class="badge">OSINT REPORT · d0xxx-owner-weedhack</div>
+      <div id="head-contact" class="head-contact"></div>
+    </div>
+  </header>
+
+  <div class="body">
+    <aside class="side">
+      <div class="side-h">subjects <span id="subj-count" class="cnt"></span></div>
+      <ul id="subjects" class="subj"></ul>
+
+      <div class="side-h">quick</div>
+      <div class="quick">
+        <button data-cmd="overview">overview</button>
+        <button data-cmd="ls">ls</button>
+        <button data-cmd="stats">stats</button>
+        <button data-cmd="connections">connections</button>
+        <button data-cmd="sources">sources</button>
+        <button data-cmd="search">search</button>
+        <button data-cmd="contact">contact</button>
+        <button data-cmd="banner">banner</button>
+        <button data-cmd="export">export</button>
+        <button data-cmd="clear">clear</button>
+      </div>
+
+      <div class="side-h">contact</div>
+      <ul id="contact" class="cnt-list"></ul>
+
+      <div class="side-h">links</div>
+      <ul id="links" class="lnk"></ul>
+    </aside>
+
+    <main class="screen" id="screen" tabindex="0">
+      <div id="out" class="out"></div>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <span class="prompt">d0xx@ransmware<span class="dim">:</span><span class="path">~</span><span class="dim">$</span></span>
+    <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+           placeholder="type a command — help" aria-label="console command">
+    <span class="hint">enter run · ↑↓ history · tab complete</span>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
