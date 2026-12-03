@@ -6,7 +6,7 @@
   const out = document.getElementById("out");
   const screenEl = document.getElementById("screen");
   const input = document.getElementById("cmd");
-  const CMDS = ["help", "overview", "ls", "open", "search", "stats", "sources", "connections", "contact", "embed", "banner", "export", "clear", "whoami"];
+  const CMDS = ["help", "overview", "ls", "open", "search", "stats", "sources", "connections", "contact", "embed", "visits", "banner", "export", "clear", "whoami"];
   const history = [];
   let hPos = 0;
   let skip = false;
@@ -408,6 +408,7 @@
       ["connections", "subject-to-subject links"],
       ["contact", "discord + telegram, click to copy"],
       ["embed", "the share card — title, picture, credits"],
+      ["visits", "hit counter — global + this machine"],
       ["banner", "reprint the ascii header"],
       ["export", "download the parsed report as json"],
       ["clear", "wipe the screen"],
@@ -534,6 +535,72 @@
     line("operator — local session, report mounted read-only", "dim");
   }
 
+  /* ---------- visit counter ---------- */
+  const VISIT_API = "https://tallywire.cronpulse.workers.dev/hit/weedhackleak/visits";
+  let visitTotal = null;
+  let yourCount = 0;
+
+  function bumpLocal() {
+    try {
+      const n = Number(localStorage.getItem("wh_visits") || 0) + 1;
+      localStorage.setItem("wh_visits", String(n));
+      return n;
+    } catch (e) { return 1; }
+  }
+
+  function renderLed(host, n) {
+    host.textContent = "";
+    host.className = "led";
+    const s = String(Math.max(0, n)).padStart(6, "0");
+    let leading = true;
+    for (const ch of s) {
+      const d = el("span", "led-d", ch);
+      if (leading && ch === "0") d.classList.add("z");
+      else leading = false;
+      host.appendChild(d);
+    }
+  }
+
+  async function bumpVisits() {
+    yourCount = bumpLocal();
+    const you = document.getElementById("visit-you");
+    const led = document.getElementById("visit-led");
+    if (you) you.textContent = "this machine: " + yourCount;
+    if (!led) return;
+    try {
+      const r = await fetch(VISIT_API, { cache: "no-store" });
+      const j = await r.json();
+      if (!j || typeof j.value !== "number") throw new Error("bad payload");
+      visitTotal = j.value;
+      renderLed(led, visitTotal);
+    } catch (e) {
+      /* backend unreachable — shield badge counts instead, cached total shows if it exists */
+      let cached = null;
+      try { cached = Number(localStorage.getItem("wh_visits_total") || 0) || null; } catch (e2) {}
+      if (cached) {
+        renderLed(led, cached);
+        led.title = "cached — backend unreachable";
+        return;
+      }
+      led.textContent = "";
+      const img = el("img", "visit-badge");
+      img.src = "https://hits.sh/weedhackleak.github.io.svg?label=visits";
+      img.alt = "visits";
+      img.onload = () => { try { localStorage.setItem("wh_visits_total", String(Number((img.alt.match(/\d+/) || [0])[0]) || 0)); } catch (e3) {} };
+      img.onerror = () => { led.textContent = "--"; led.className = "led led-off"; };
+      led.appendChild(img);
+    }
+    try { if (visitTotal != null) localStorage.setItem("wh_visits_total", String(visitTotal)); } catch (e4) {}
+  }
+
+  function cmdVisits() {
+    line("");
+    line("visits", "amber");
+    line("  global        " + (visitTotal == null ? "backend unreachable — badge fallback" : visitTotal));
+    line("  this machine  " + yourCount);
+    line("  backend       tallywire · /hit/weedhackleak/visits", "dim");
+  }
+
   /* ---------- shell ---------- */
   function echo(text) {
     const n = el("div", "ln");
@@ -561,6 +628,7 @@
       case "connections": case "links": case "link": cmdConnections(); break;
       case "contact": case "cc": case "dm": cmdContact(); break;
       case "embed": case "card": case "og": cmdEmbed(); break;
+      case "visits": case "visit": case "hits": cmdVisits(); break;
       case "banner": case "art": cmdBanner(); break;
       case "export": case "dump": case "save": cmdExport(); break;
       case "clear": case "cls": out.innerHTML = ""; break;
@@ -686,6 +754,8 @@
   document.querySelectorAll(".quick button").forEach((b) => {
     b.onclick = () => { run(b.dataset.cmd); input.focus(); };
   });
+
+  bumpVisits();
 
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
