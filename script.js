@@ -567,6 +567,10 @@
     const led = document.getElementById("visit-led");
     if (you) you.textContent = "this machine: " + yourCount;
     if (!led) return;
+    /* paint the cached total immediately so the digits never sit empty */
+    let cached = null;
+    try { cached = Number(localStorage.getItem("wh_visits_total") || 0) || null; } catch (e0) {}
+    if (cached) renderLed(led, cached);
     try {
       const r = await fetch(VISIT_API, { cache: "no-store" });
       const j = await r.json();
@@ -575,8 +579,6 @@
       renderLed(led, visitTotal);
     } catch (e) {
       /* backend unreachable — shield badge counts instead, cached total shows if it exists */
-      let cached = null;
-      try { cached = Number(localStorage.getItem("wh_visits_total") || 0) || null; } catch (e2) {}
       if (cached) {
         renderLed(led, cached);
         led.title = "cached — backend unreachable";
