@@ -6,7 +6,7 @@
   const out = document.getElementById("out");
   const screenEl = document.getElementById("screen");
   const input = document.getElementById("cmd");
-  const CMDS = ["help", "overview", "ls", "open", "search", "stats", "sources", "connections", "contact", "banner", "export", "clear", "whoami"];
+  const CMDS = ["help", "overview", "ls", "open", "search", "stats", "sources", "connections", "contact", "embed", "banner", "export", "clear", "whoami"];
   const history = [];
   let hPos = 0;
   let skip = false;
@@ -350,6 +350,50 @@
     line("open <n> for a subject · search <term> to sweep · help for all commands", "dim");
   }
 
+  function cmdEmbed() {
+    line("");
+    line("share embed", "amber");
+    line("─".repeat(46), "rule");
+
+    const card = el("div", "emb");
+    const head = el("div", "emb-head");
+    const title = el("a", "emb-title", "FULL WEEDHACK LEAK !!");
+    title.href = "https://weedhackleak.github.io/";
+    title.target = "_blank";
+    title.rel = "noopener noreferrer";
+    head.appendChild(title);
+    card.appendChild(head);
+
+    const desc = el("div", "emb-desc");
+    const names = new Set();
+    for (const s of R.subjects) for (const g of s.groups) names.add(g.name);
+    const stats = el("strong", null, R.subjects.length + " subjects · " + TOTAL.records + " records");
+    desc.appendChild(stats);
+    desc.appendChild(document.createTextNode(" · " + names.size + " sources"));
+    desc.appendChild(el("br"));
+    const cta = el("a", null, "OPEN THE LEAK →");
+    cta.href = "https://weedhackleak.github.io/";
+    cta.target = "_blank";
+    cta.rel = "noopener noreferrer";
+    desc.appendChild(cta);
+    card.appendChild(desc);
+
+    const img = el("img", "emb-img");
+    img.src = "og.png";
+    img.alt = "FULL WEEDHACK LEAK !!";
+    img.loading = "lazy";
+    card.appendChild(img);
+
+    const foot = el("div", "emb-foot");
+    foot.appendChild(el("span", "emb-dot"));
+    foot.appendChild(el("span", null, "by payIoadd & bocco_backup"));
+    card.appendChild(foot);
+
+    add(card);
+    line("");
+    line("og tags are live — paste the url anywhere and the card comes with it", "dim");
+  }
+
   function cmdHelp() {
     line("");
     line("commands", "amber");
@@ -363,6 +407,7 @@
       ["sources", "every source with record counts"],
       ["connections", "subject-to-subject links"],
       ["contact", "discord + telegram, click to copy"],
+      ["embed", "the share card — title, picture, credits"],
       ["banner", "reprint the ascii header"],
       ["export", "download the parsed report as json"],
       ["clear", "wipe the screen"],
@@ -515,6 +560,7 @@
       case "sources": case "source": cmdSources(); break;
       case "connections": case "links": case "link": cmdConnections(); break;
       case "contact": case "cc": case "dm": cmdContact(); break;
+      case "embed": case "card": case "og": cmdEmbed(); break;
       case "banner": case "art": cmdBanner(); break;
       case "export": case "dump": case "save": cmdExport(); break;
       case "clear": case "cls": out.innerHTML = ""; break;
